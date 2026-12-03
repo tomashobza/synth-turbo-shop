@@ -5,3 +5,5 @@ packages:
 minimumReleaseAgeExclude:
   - '@next/eslint-plugin-next@16.5.0'
   - prettier@3.10.2
+allowBuilds:
+  esbuild: true
