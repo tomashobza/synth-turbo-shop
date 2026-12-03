@@ -1,0 +1,10 @@
+{
+  "extends": "@turbo-shop/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "src", "tests", ".next/types/**/*.ts", "*.config.ts"],
+  "exclude": ["node_modules"]
+}
