@@ -13,7 +13,13 @@ export function PromoCodeForm() {
         Promo code
       </label>
       <div className="inline-form">
-        <input id="promo-code" name="code" className="ts-input" autoComplete="off" placeholder="e.g. WELCOME10" />
+        <input
+          id="promo-code"
+          name="code"
+          className="ts-input"
+          autoComplete="off"
+          placeholder="e.g. WELCOME10"
+        />
         <Button type="submit" variant="secondary" loading={pending}>
           Apply
         </Button>

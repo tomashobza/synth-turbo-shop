@@ -9,7 +9,12 @@ export type FieldErrors = Partial<Record<string, string>>;
 
 export type FormState =
   | { status: "idle" }
-  | { status: "error"; message?: string; fieldErrors?: FieldErrors; values?: Record<string, string> }
+  | {
+      status: "error";
+      message?: string;
+      fieldErrors?: FieldErrors;
+      values?: Record<string, string>;
+    }
   | { status: "success"; message: string };
 
 export const idleState: FormState = { status: "idle" };
@@ -28,7 +33,8 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
 export function formValues(form: FormData, omit: readonly string[] = []): Record<string, string> {
   const values: Record<string, string> = {};
   for (const [key, value] of form.entries()) {
-    if (typeof value === "string" && !omit.includes(key) && !key.startsWith("$")) values[key] = value;
+    if (typeof value === "string" && !omit.includes(key) && !key.startsWith("$"))
+      values[key] = value;
   }
   return values;
 }
@@ -92,7 +98,10 @@ export const checkoutSchema = z
       .string()
       .trim()
       .regex(/^(0[1-9]|1[0-2])\s*\/\s*(\d{2})$/, "Use MM/YY"),
-    cardCvc: z.string().trim().regex(/^\d{3,4}$/, "Enter the 3 or 4 digit code"),
+    cardCvc: z
+      .string()
+      .trim()
+      .regex(/^\d{3,4}$/, "Enter the 3 or 4 digit code"),
   })
   .refine((v) => v.country !== "US" || /^[A-Z]{2}$/.test(v.region), {
     path: ["region"],
@@ -108,7 +117,12 @@ export function parseExpiry(value: string): { month: number; year: number } {
 
 /** Only same-site relative paths are allowed as post-login redirects. */
 export function safeNextPath(value: unknown, fallback = "/account"): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
     return fallback;
   }
   return value;

@@ -182,6 +182,55 @@ importers:
         specifier: 2.11.13
         version: 2.11.13
 
+  apps/admin:
+    dependencies:
+      '@turbo-shop/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@turbo-shop/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@turbo-shop/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      next:
+        specifier: 16.5.0
+        version: 16.5.0(@babel/core@7.29.16)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      server-only:
+        specifier: 0.0.1
+        version: 0.0.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@turbo-shop/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      eslint:
+        specifier: 10.16.0
+        version: 10.16.0
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))
+
   apps/web:
     dependencies:
       '@turbo-shop/core':

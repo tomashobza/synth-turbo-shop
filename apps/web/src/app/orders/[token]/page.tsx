@@ -8,7 +8,11 @@ import { db } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Order confirmation", robots: { index: false } };
 
-export default async function OrderConfirmationPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function OrderConfirmationPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
   const order = await getOrderByPublicToken(db(), (await params).token);
   if (!order) notFound();
   return (

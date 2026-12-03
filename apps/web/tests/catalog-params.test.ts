@@ -8,13 +8,18 @@ describe("parseCatalogParams", () => {
   });
 
   it("parses valid values and ignores junk", () => {
-    expect(parseCatalogParams({ q: "  linen ", sort: "price_asc", page: "3", inStock: "1" })).toEqual({
+    expect(
+      parseCatalogParams({ q: "  linen ", sort: "price_asc", page: "3", inStock: "1" }),
+    ).toEqual({
       q: "linen",
       sort: "price_asc",
       page: 3,
       inStock: true,
     });
-    expect(parseCatalogParams({ sort: "evil", page: "-2" })).toMatchObject({ sort: undefined, page: 1 });
+    expect(parseCatalogParams({ sort: "evil", page: "-2" })).toMatchObject({
+      sort: undefined,
+      page: 1,
+    });
     expect(parseCatalogParams({ page: "abc" }).page).toBe(1);
     expect(parseCatalogParams({ page: "99999" }).page).toBe(1000);
     expect(parseCatalogParams({ q: ["a", "b"] }).q).toBe("a");
@@ -29,9 +34,9 @@ describe("catalogHref", () => {
   });
 
   it("encodes parameters", () => {
-    expect(catalogHref("/categories/socks", { q: "wool & silk", sort: "name", page: 2, inStock: true })).toBe(
-      "/categories/socks?q=wool+%26+silk&sort=name&inStock=1&page=2",
-    );
+    expect(
+      catalogHref("/categories/socks", { q: "wool & silk", sort: "name", page: 2, inStock: true }),
+    ).toBe("/categories/socks?q=wool+%26+silk&sort=name&inStock=1&page=2");
   });
 });
 

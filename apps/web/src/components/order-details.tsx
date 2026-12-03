@@ -10,8 +10,8 @@ export function OrderDetails({ order }: { order: Order }) {
     <div className="two-col">
       <section aria-label="Items">
         <p>
-          Order <strong data-testid="order-number">{order.number}</strong> · placed {formatDate(order.createdAt)} ·{" "}
-          <OrderStatusBadge status={order.status} />
+          Order <strong data-testid="order-number">{order.number}</strong> · placed{" "}
+          {formatDate(order.createdAt)} · <OrderStatusBadge status={order.status} />
         </p>
         <ul className="order-items">
           {order.items.map((i) => (
@@ -24,7 +24,9 @@ export function OrderDetails({ order }: { order: Order }) {
           ))}
         </ul>
         {order.promotions.length > 0 ? (
-          <p className="small">Promotions: {order.promotions.map((p) => p.code ?? p.name).join(", ")}</p>
+          <p className="small">
+            Promotions: {order.promotions.map((p) => p.code ?? p.name).join(", ")}
+          </p>
         ) : null}
         <h2>Shipping to</h2>
         <address>
@@ -45,7 +47,9 @@ export function OrderDetails({ order }: { order: Order }) {
         </address>
         <p className="muted small">
           {order.shippingMethod === "express" ? "Express" : "Standard"} shipping
-          {order.payment.last4 ? ` · Paid with ${order.payment.brand} ending ${order.payment.last4}` : ""}
+          {order.payment.last4
+            ? ` · Paid with ${order.payment.brand} ending ${order.payment.last4}`
+            : ""}
         </p>
       </section>
       <Card>

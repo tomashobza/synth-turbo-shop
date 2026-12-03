@@ -11,7 +11,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProductBySlug(db(), (await params).slug);
-  return product ? { title: product.name, description: product.description } : { title: "Not found" };
+  return product
+    ? { title: product.name, description: product.description }
+    : { title: "Not found" };
 }
 
 export default async function ProductPage({ params }: Props) {

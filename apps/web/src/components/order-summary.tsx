@@ -15,17 +15,30 @@ export function totalsRows(t: Totals, options: { taxPending?: boolean } = {}): S
   const rows: SummaryRow[] = [{ label: "Subtotal", value: t.subtotal }];
   if (t.discount.amount > 0) rows.push({ label: "Discounts", value: t.discount, negative: true });
   rows.push({
-    label: t.shippingDiscount.amount >= t.shipping.amount && t.shipping.amount > 0 ? "Shipping (free)" : "Shipping",
+    label:
+      t.shippingDiscount.amount >= t.shipping.amount && t.shipping.amount > 0
+        ? "Shipping (free)"
+        : "Shipping",
     value: { ...t.shipping, amount: t.shipping.amount - t.shippingDiscount.amount },
   });
   if (!options.taxPending) {
     rows.push({ label: t.taxInclusive ? "Included VAT" : "Tax", value: t.tax });
   }
-  rows.push({ label: options.taxPending ? "Estimated total" : "Total", value: t.total, emphasis: true });
+  rows.push({
+    label: options.taxPending ? "Estimated total" : "Total",
+    value: t.total,
+    emphasis: true,
+  });
   return rows;
 }
 
-export function OrderSummary({ quote, taxPending }: { quote: Quote | Totals; taxPending?: boolean }) {
+export function OrderSummary({
+  quote,
+  taxPending,
+}: {
+  quote: Quote | Totals;
+  taxPending?: boolean;
+}) {
   return (
     <div data-testid="order-summary">
       <MoneySummary rows={totalsRows(quote, { taxPending })} />

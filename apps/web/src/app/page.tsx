@@ -4,12 +4,17 @@ import { ProductGrid } from "@/components/product-card";
 import { db } from "@/lib/db";
 
 export default async function HomePage() {
-  const [featured, categories] = await Promise.all([getFeaturedProducts(db()), listCategories(db())]);
+  const [featured, categories] = await Promise.all([
+    getFeaturedProducts(db()),
+    listCategories(db()),
+  ]);
   return (
     <>
       <section className="hero">
         <h1>Considered goods for everyday life</h1>
-        <p className="muted">Free standard shipping on orders over $75. New here? Use WELCOME10 for 10% off.</p>
+        <p className="muted">
+          Free standard shipping on orders over $75. New here? Use WELCOME10 for 10% off.
+        </p>
         <Link href="/products" className="ts-btn ts-btn--primary ts-btn--lg">
           Shop everything
         </Link>

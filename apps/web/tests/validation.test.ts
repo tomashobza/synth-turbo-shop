@@ -42,7 +42,9 @@ describe("checkoutSchema", () => {
     const us = checkoutSchema.safeParse({ ...validCheckout, region: "California" });
     expect(us.success).toBe(false);
     if (!us.success) expect(fieldErrors(us.error).region).toMatch(/two-letter/);
-    expect(checkoutSchema.safeParse({ ...validCheckout, country: "DE", region: "" }).success).toBe(true);
+    expect(checkoutSchema.safeParse({ ...validCheckout, country: "DE", region: "" }).success).toBe(
+      true,
+    );
   });
 
   it("reports one message per invalid field", () => {
@@ -67,11 +69,22 @@ describe("checkoutSchema", () => {
 
 describe("auth schemas", () => {
   it("requires matching passwords of at least 8 characters", () => {
-    const base = { name: "Ada", email: "a@b.co", password: "longenough", confirmPassword: "longenough" };
+    const base = {
+      name: "Ada",
+      email: "a@b.co",
+      password: "longenough",
+      confirmPassword: "longenough",
+    };
     expect(registerSchema.safeParse(base).success).toBe(true);
     const mismatch = registerSchema.safeParse({ ...base, confirmPassword: "different" });
-    expect(!mismatch.success && fieldErrors(mismatch.error)).toEqual({ confirmPassword: "Passwords do not match" });
-    const short = registerSchema.safeParse({ ...base, password: "short", confirmPassword: "short" });
+    expect(!mismatch.success && fieldErrors(mismatch.error)).toEqual({
+      confirmPassword: "Passwords do not match",
+    });
+    const short = registerSchema.safeParse({
+      ...base,
+      password: "short",
+      confirmPassword: "short",
+    });
     expect(!short.success && fieldErrors(short.error).password).toMatch(/at least 8/);
   });
 
@@ -84,7 +97,10 @@ describe("auth schemas", () => {
 describe("cart and promo input", () => {
   it("coerces quantities and validates product ids", () => {
     const id = "2b1f4c1e-8f3a-4c55-9d7e-1a2b3c4d5e6f";
-    expect(cartItemSchema.parse({ productId: id, quantity: "3" })).toEqual({ productId: id, quantity: 3 });
+    expect(cartItemSchema.parse({ productId: id, quantity: "3" })).toEqual({
+      productId: id,
+      quantity: 3,
+    });
     expect(cartItemSchema.safeParse({ productId: "x", quantity: "1" }).success).toBe(false);
     expect(cartItemSchema.safeParse({ productId: id, quantity: "1.5" }).success).toBe(false);
     expect(cartItemSchema.safeParse({ productId: id, quantity: "100" }).success).toBe(false);

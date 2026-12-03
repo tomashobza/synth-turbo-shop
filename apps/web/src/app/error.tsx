@@ -2,7 +2,12 @@
 
 import { Button, EmptyState } from "@turbo-shop/ui";
 
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <EmptyState
       title="Something went wrong"

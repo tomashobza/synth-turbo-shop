@@ -7,7 +7,13 @@ import { getCurrentCart } from "@/lib/cart";
 import { db } from "@/lib/db";
 import { payments } from "@/lib/payments";
 import { getCurrentUser } from "@/lib/session";
-import { type FormState, checkoutSchema, fieldErrors, formValues, parseExpiry } from "@/lib/validation";
+import {
+  type FormState,
+  checkoutSchema,
+  fieldErrors,
+  formValues,
+  parseExpiry,
+} from "@/lib/validation";
 
 const CARD_FIELDS = ["cardNumber", "cardCvc", "cardExpiry"];
 
@@ -15,7 +21,12 @@ export async function placeOrderAction(_prev: FormState, form: FormData): Promis
   const values = formValues(form, CARD_FIELDS);
   const parsed = checkoutSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
-    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+    return {
+      status: "error",
+      message: "Please fix the highlighted fields.",
+      fieldErrors: fieldErrors(parsed.error),
+      values,
+    };
   }
   const [cart, user] = await Promise.all([getCurrentCart(), getCurrentUser()]);
   if (!cart || cart.items.length === 0) {
@@ -54,7 +65,12 @@ export async function placeOrderAction(_prev: FormState, form: FormData): Promis
     const e = result.error;
     switch (e.type) {
       case "payment_failed":
-        return { status: "error", message: e.message, fieldErrors: { cardNumber: e.message }, values };
+        return {
+          status: "error",
+          message: e.message,
+          fieldErrors: { cardNumber: e.message },
+          values,
+        };
       case "out_of_stock":
         return {
           status: "error",

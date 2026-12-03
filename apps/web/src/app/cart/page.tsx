@@ -71,7 +71,12 @@ export default async function CartPage() {
                 <strong>{line ? formatMoney(line.total) : "—"}</strong>
                 <form action={removeCartItemAction}>
                   <input type="hidden" name="productId" value={item.product.id} />
-                  <Button type="submit" variant="ghost" size="sm" aria-label={`Remove ${item.product.name}`}>
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Remove ${item.product.name}`}
+                  >
                     Remove
                   </Button>
                 </form>
@@ -92,7 +97,12 @@ export default async function CartPage() {
                   {p.code ? (
                     <form action={removePromoCodeAction}>
                       <input type="hidden" name="code" value={p.code} />
-                      <Button type="submit" variant="ghost" size="sm" aria-label={`Remove code ${p.code}`}>
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Remove code ${p.code}`}
+                      >
                         ×
                       </Button>
                     </form>

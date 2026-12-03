@@ -26,7 +26,10 @@ export default async function AccountPage() {
       </header>
       <h2>Your orders</h2>
       {orders.length === 0 ? (
-        <EmptyState title="No orders yet" description="When you place an order it will show up here." />
+        <EmptyState
+          title="No orders yet"
+          description="When you place an order it will show up here."
+        />
       ) : (
         <DataTable
           caption="Order history"
@@ -40,7 +43,11 @@ export default async function AccountPage() {
             },
             { key: "date", header: "Placed", cell: (o) => formatDate(o.createdAt) },
             { key: "items", header: "Items", cell: (o) => pluralize(o.itemCount, "item") },
-            { key: "status", header: "Status", cell: (o) => <OrderStatusBadge status={o.status} /> },
+            {
+              key: "status",
+              header: "Status",
+              cell: (o) => <OrderStatusBadge status={o.status} />,
+            },
             { key: "total", header: "Total", align: "right", cell: (o) => formatMoney(o.total) },
           ]}
         />

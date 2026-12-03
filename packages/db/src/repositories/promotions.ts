@@ -139,3 +139,5 @@ export async function incrementRedemptions(db: Executor, ids: readonly string[])
     .set({ redemptionCount: sql`${promotions.redemptionCount} + 1` })
     .where(inArray(promotions.id, [...ids]));
 }
+
+export type StoredPromotion = ReturnType<typeof toPromotion>;

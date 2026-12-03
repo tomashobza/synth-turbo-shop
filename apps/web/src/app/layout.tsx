@@ -18,7 +18,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [user, cart, categories] = await Promise.all([getCurrentUser(), getCurrentCart(), listCategories(db())]);
+  const [user, cart, categories] = await Promise.all([
+    getCurrentUser(),
+    getCurrentCart(),
+    listCategories(db()),
+  ]);
   const count = cart ? cartItemCount(cart.items) : 0;
   return (
     <html lang="en">
@@ -35,12 +39,25 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <label htmlFor="header-q" className="ts-visually-hidden">
                 Search
               </label>
-              <input id="header-q" name="q" type="search" className="ts-input" placeholder="Search" />
+              <input
+                id="header-q"
+                name="q"
+                type="search"
+                className="ts-input"
+                placeholder="Search"
+              />
             </form>
             <nav aria-label="Account" className="site-header__actions">
-              {user ? <Link href="/account">{user.name.split(" ")[0]}</Link> : <Link href="/account/login">Sign in</Link>}
+              {user ? (
+                <Link href="/account">{user.name.split(" ")[0]}</Link>
+              ) : (
+                <Link href="/account/login">Sign in</Link>
+              )}
               <Link href="/cart" data-testid="cart-link">
-                Cart <span className="cart-count" aria-label={`${count} items in cart`}>{count}</span>
+                Cart{" "}
+                <span className="cart-count" aria-label={`${count} items in cart`}>
+                  {count}
+                </span>
               </Link>
             </nav>
           </div>
@@ -58,7 +75,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </main>
         <footer className="site-footer">
           <div className="container">
-            <p className="muted small">© Turbo Shop. Payments are simulated; no real cards are charged.</p>
+            <p className="muted small">
+              © Turbo Shop. Payments are simulated; no real cards are charged.
+            </p>
           </div>
         </footer>
       </body>

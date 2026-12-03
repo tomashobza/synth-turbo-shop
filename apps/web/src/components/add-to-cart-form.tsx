@@ -5,7 +5,13 @@ import { useActionState } from "react";
 import { addToCartAction } from "@/actions/cart";
 import { idleState } from "@/lib/validation";
 
-export function AddToCartForm({ productId, maxQuantity }: { productId: string; maxQuantity: number }) {
+export function AddToCartForm({
+  productId,
+  maxQuantity,
+}: {
+  productId: string;
+  maxQuantity: number;
+}) {
   const [state, action, pending] = useActionState(addToCartAction, idleState);
   if (maxQuantity < 1) {
     return (

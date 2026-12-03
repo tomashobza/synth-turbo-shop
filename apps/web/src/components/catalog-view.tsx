@@ -27,7 +27,14 @@ export function CatalogView({
         <label className="ts-visually-hidden" htmlFor="catalog-q">
           Search products
         </label>
-        <input id="catalog-q" className="ts-input" type="search" name="q" defaultValue={params.q} placeholder="Search products" />
+        <input
+          id="catalog-q"
+          className="ts-input"
+          type="search"
+          name="q"
+          defaultValue={params.q}
+          placeholder="Search products"
+        />
         <label className="ts-visually-hidden" htmlFor="catalog-sort">
           Sort by
         </label>
@@ -40,7 +47,8 @@ export function CatalogView({
           ))}
         </select>
         <label className="inline-check">
-          <input type="checkbox" name="inStock" value="1" defaultChecked={params.inStock} /> In stock only
+          <input type="checkbox" name="inStock" value="1" defaultChecked={params.inStock} /> In
+          stock only
         </label>
         <Button type="submit" variant="secondary">
           Apply
@@ -51,7 +59,10 @@ export function CatalogView({
         {params.q ? ` matching “${params.q}”` : ""}
       </p>
       {page.items.length === 0 ? (
-        <EmptyState title="No products found" description="Try a different search or browse all categories." />
+        <EmptyState
+          title="No products found"
+          description="Try a different search or browse all categories."
+        />
       ) : (
         <ProductGrid products={page.items} />
       )}
