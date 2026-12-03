@@ -285,18 +285,12 @@ importers:
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
-      '@turbo-shop/admin':
-        specifier: workspace:*
-        version: link:../apps/admin
       '@turbo-shop/config':
         specifier: workspace:*
         version: link:../packages/config
       '@turbo-shop/db':
         specifier: workspace:*
         version: link:../packages/db
-      '@turbo-shop/web':
-        specifier: workspace:*
-        version: link:../apps/web
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
