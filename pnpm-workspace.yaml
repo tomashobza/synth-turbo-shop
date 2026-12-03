@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+minimumReleaseAgeExclude:
+  - '@next/eslint-plugin-next@16.5.0'
+  - prettier@3.10.2

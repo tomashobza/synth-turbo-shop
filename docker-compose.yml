@@ -1,0 +1,22 @@
+name: turbo-shop
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: turbo-shop-postgres
+    environment:
+      POSTGRES_USER: turbo
+      POSTGRES_PASSWORD: turbo
+      POSTGRES_DB: turbo_shop
+    ports:
+      - "5433:5432"
+    volumes:
+      - turbo-shop-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turbo -d turbo_shop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  turbo-shop-pgdata:

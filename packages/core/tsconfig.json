@@ -1,0 +1,7 @@
+{
+  "extends": "@turbo-shop/config/tsconfig/library.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "tests", "vitest.config.ts"]
+}

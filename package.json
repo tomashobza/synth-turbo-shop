@@ -1,0 +1,28 @@
+{
+  "name": "turbo-shop",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration --concurrency=1",
+    "e2e": "turbo run e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @turbo-shop/db run migrate",
+    "db:seed": "pnpm --filter @turbo-shop/db run seed"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "turbo": "2.11.13"
+  }
+}
