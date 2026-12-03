@@ -12,11 +12,7 @@ export interface CardDetails {
 export type CardBrand = "visa" | "mastercard" | "amex" | "unknown";
 
 export type PaymentFailureCode =
-  | "invalid_card"
-  | "expired_card"
-  | "card_declined"
-  | "insufficient_funds"
-  | "processing_error";
+  "invalid_card" | "expired_card" | "card_declined" | "insufficient_funds" | "processing_error";
 
 export interface PaymentFailure {
   readonly code: PaymentFailureCode;
@@ -86,7 +82,8 @@ export function validateCard(card: CardDetails, now: Date): PaymentFailure | nul
   // Cards are valid through the last day of their expiry month.
   const expiresAt = Date.UTC(year, card.expMonth, 1);
   if (now.getTime() >= expiresAt) return { code: "expired_card", message: "Card has expired" };
-  if (!card.holderName.trim()) return { code: "invalid_card", message: "Cardholder name is required" };
+  if (!card.holderName.trim())
+    return { code: "invalid_card", message: "Cardholder name is required" };
   return null;
 }
 

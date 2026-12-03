@@ -75,13 +75,22 @@ describe("placeOrder", () => {
     await addPromoCode(db, cartId, "welcome");
     const result = await placeOrder(db, input(cartId), deps());
     expect(result.ok && result.value.promotions).toEqual([
-      { name: "Welcome", code: "WELCOME", amount: { amount: 200, currency: "USD" }, freeShipping: false },
+      {
+        name: "Welcome",
+        code: "WELCOME",
+        amount: { amount: 200, currency: "USD" },
+        freeShipping: false,
+      },
     ]);
     expect((await getPromotion(db, promo.id))?.redemptionCount).toBe(1);
   });
 
   it("links orders to the signed-in user", async () => {
-    const user = await createUser(db, { email: "u@example.com", password: "password-u", name: "U" });
+    const user = await createUser(db, {
+      email: "u@example.com",
+      password: "password-u",
+      name: "U",
+    });
     const product = await makeProduct(db);
     const cartId = await createCart(db, user.id);
     await addItem(db, cartId, product.id);
@@ -99,7 +108,10 @@ describe("placeOrder", () => {
       input(cartId, { card: { ...validCard, number: TEST_CARDS.declined } }),
       deps(payments),
     );
-    expect(result).toMatchObject({ ok: false, error: { type: "payment_failed", code: "card_declined" } });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { type: "payment_failed", code: "card_declined" },
+    });
     expect((await getProductById(db, product.id))?.stock).toMatchObject({ onHand: 3, reserved: 0 });
     expect((await getCart(db, cartId))?.items).toHaveLength(1);
     expect(payments.chargeCount).toBe(0);
@@ -131,14 +143,21 @@ describe("placeOrder", () => {
 
   it("rejects empty carts, unknown carts and unsupported destinations", async () => {
     const cartId = await createCart(db);
-    expect(await placeOrder(db, input(cartId), deps())).toEqual({ ok: false, error: { type: "empty_cart" } });
+    expect(await placeOrder(db, input(cartId), deps())).toEqual({
+      ok: false,
+      error: { type: "empty_cart" },
+    });
     expect(await placeOrder(db, input("00000000-0000-0000-0000-000000000000"), deps())).toEqual({
       ok: false,
       error: { type: "cart_not_found" },
     });
     const p = await makeProduct(db);
     await addItem(db, cartId, p.id);
-    const result = await placeOrder(db, input(cartId, { address: { ...caAddress, country: "JP" } }), deps());
+    const result = await placeOrder(
+      db,
+      input(cartId, { address: { ...caAddress, country: "JP" } }),
+      deps(),
+    );
     expect(result).toMatchObject({ ok: false, error: { type: "unsupported_destination" } });
     expect((await getProductById(db, p.id))?.stock.reserved).toBe(0);
   });

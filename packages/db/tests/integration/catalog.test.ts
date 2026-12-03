@@ -52,18 +52,41 @@ describe("catalog repository", () => {
   it("searches by full-text prefix, sku and category", async () => {
     const apparel = await makeCategory(db, "Apparel");
     const kitchen = await makeCategory(db, "Kitchenware");
-    await makeProduct(db, { name: "Linen Shirt", description: "Breathable", categoryId: apparel.id, sku: "APP-1" });
-    await makeProduct(db, { name: "Wool Sweater", description: "Warm linen blend", categoryId: apparel.id });
-    await makeProduct(db, { name: "Linen Tea Towel", description: "Absorbent", categoryId: kitchen.id });
+    await makeProduct(db, {
+      name: "Linen Shirt",
+      description: "Breathable",
+      categoryId: apparel.id,
+      sku: "APP-1",
+    });
+    await makeProduct(db, {
+      name: "Wool Sweater",
+      description: "Warm linen blend",
+      categoryId: apparel.id,
+    });
+    await makeProduct(db, {
+      name: "Linen Tea Towel",
+      description: "Absorbent",
+      categoryId: kitchen.id,
+    });
     await makeProduct(db, { name: "Skillet", description: "Heavy", categoryId: kitchen.id });
 
     const linen = await searchProducts(db, { q: "lin" });
-    expect(linen.items.map((p) => p.name).sort()).toEqual(["Linen Shirt", "Linen Tea Towel", "Wool Sweater"]);
+    expect(linen.items.map((p) => p.name).sort()).toEqual([
+      "Linen Shirt",
+      "Linen Tea Towel",
+      "Wool Sweater",
+    ]);
 
-    const apparelLinen = await searchProducts(db, { q: "linen", categorySlug: "apparel", sort: "name" });
+    const apparelLinen = await searchProducts(db, {
+      q: "linen",
+      categorySlug: "apparel",
+      sort: "name",
+    });
     expect(apparelLinen.items.map((p) => p.name)).toEqual(["Linen Shirt", "Wool Sweater"]);
 
-    expect((await searchProducts(db, { q: "app-1" })).items.map((p) => p.name)).toEqual(["Linen Shirt"]);
+    expect((await searchProducts(db, { q: "app-1" })).items.map((p) => p.name)).toEqual([
+      "Linen Shirt",
+    ]);
     expect((await searchProducts(db, { q: "%" })).total).toBe(0);
     expect((await searchProducts(db, { q: "&&" })).total).toBe(0);
   });
@@ -76,7 +99,8 @@ describe("catalog repository", () => {
   });
 
   it("sorts and paginates", async () => {
-    for (const price of [500, 1500, 1000, 2500, 2000]) await makeProduct(db, { priceAmount: price });
+    for (const price of [500, 1500, 1000, 2500, 2000])
+      await makeProduct(db, { priceAmount: price });
     const page1 = await searchProducts(db, { sort: "price_asc", pageSize: 2 });
     const page3 = await searchProducts(db, { sort: "price_asc", pageSize: 2, page: 3 });
     expect(page1.items.map((p) => p.price.amount)).toEqual([500, 1000]);

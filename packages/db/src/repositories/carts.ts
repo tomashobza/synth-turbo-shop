@@ -27,7 +27,8 @@ export interface Cart {
   items: CartItem[];
 }
 
-export type CartError = "product_not_found" | "product_unavailable" | "insufficient_stock" | "invalid_quantity";
+export type CartError =
+  "product_not_found" | "product_unavailable" | "insufficient_stock" | "invalid_quantity";
 
 export const MAX_PROMO_CODES = 3;
 
@@ -44,7 +45,14 @@ export async function getCart(db: Executor, cartId: string): Promise<Cart | null
     .from(cartItems)
     .where(eq(cartItems.cartId, cartId))
     .orderBy(asc(cartItems.addedAt), asc(cartItems.productId));
-  const products = new Map((await getProductsByIds(db, items.map((i) => i.productId))).map((p) => [p.id, p]));
+  const products = new Map(
+    (
+      await getProductsByIds(
+        db,
+        items.map((i) => i.productId),
+      )
+    ).map((p) => [p.id, p]),
+  );
   return {
     id: cart.id,
     userId: cart.userId,
@@ -115,7 +123,9 @@ export async function addItem(
 }
 
 export async function removeItem(db: Executor, cartId: string, productId: string): Promise<void> {
-  await db.delete(cartItems).where(and(eq(cartItems.cartId, cartId), eq(cartItems.productId, productId)));
+  await db
+    .delete(cartItems)
+    .where(and(eq(cartItems.cartId, cartId), eq(cartItems.productId, productId)));
   await touch(db, cartId);
 }
 
@@ -126,9 +136,14 @@ export async function clearCart(db: Executor, cartId: string): Promise<void> {
 
 export async function addPromoCode(db: Executor, cartId: string, code: string): Promise<string[]> {
   const normalized = normalizeCode(code);
-  const [cart] = await db.select({ codes: carts.promoCodes }).from(carts).where(eq(carts.id, cartId));
+  const [cart] = await db
+    .select({ codes: carts.promoCodes })
+    .from(carts)
+    .where(eq(carts.id, cartId));
   if (!cart || !normalized) return cart?.codes ?? [];
-  const codes = cart.codes.includes(normalized) ? cart.codes : [...cart.codes, normalized].slice(-MAX_PROMO_CODES);
+  const codes = cart.codes.includes(normalized)
+    ? cart.codes
+    : [...cart.codes, normalized].slice(-MAX_PROMO_CODES);
   await db.update(carts).set({ promoCodes: codes }).where(eq(carts.id, cartId));
   return codes;
 }
@@ -144,7 +159,11 @@ export async function removePromoCode(db: Executor, cartId: string, code: string
  * Moves a guest cart into the signed-in user's cart, summing quantities but
  * never above what is in stock. The guest cart is deleted.
  */
-export async function mergeCarts(db: Executor, fromCartId: string, intoCartId: string): Promise<void> {
+export async function mergeCarts(
+  db: Executor,
+  fromCartId: string,
+  intoCartId: string,
+): Promise<void> {
   if (fromCartId === intoCartId) return;
   await db.transaction(async (tx) => {
     const from = await getCart(tx, fromCartId);
@@ -152,7 +171,11 @@ export async function mergeCarts(db: Executor, fromCartId: string, intoCartId: s
     if (!from || !into) return;
     for (const item of from.items) {
       const existing = into.items.find((i) => i.product.id === item.product.id)?.quantity ?? 0;
-      const target = Math.min(existing + item.quantity, MAX_LINE_QUANTITY, item.product.stock.available);
+      const target = Math.min(
+        existing + item.quantity,
+        MAX_LINE_QUANTITY,
+        item.product.stock.available,
+      );
       if (target > existing) await setItemQuantity(tx, intoCartId, item.product.id, target);
     }
     const codes = [...new Set([...into.promoCodes, ...from.promoCodes])].slice(-MAX_PROMO_CODES);
@@ -161,7 +184,11 @@ export async function mergeCarts(db: Executor, fromCartId: string, intoCartId: s
   });
 }
 
-export async function assignCartToUser(db: Executor, cartId: string, userId: string): Promise<void> {
+export async function assignCartToUser(
+  db: Executor,
+  cartId: string,
+  userId: string,
+): Promise<void> {
   await db.update(carts).set({ userId }).where(eq(carts.id, cartId));
 }
 

@@ -37,7 +37,9 @@ async function insertPendingOrder(productId: string, quantity: number, expiresAt
       shipCountry: "US",
     })
     .returning();
-  await db.insert(inventoryReservations).values({ orderId: order!.id, productId, quantity, expiresAt });
+  await db
+    .insert(inventoryReservations)
+    .values({ orderId: order!.id, productId, quantity, expiresAt });
   await db.update(inventory).set({ reserved: quantity }).where(eq(inventory.productId, productId));
   return order!;
 }
@@ -53,21 +55,30 @@ describe("inventory repository", () => {
 
   it("refuses to go below zero", async () => {
     const p = await makeProduct(db, { initialStock: 2 });
-    expect(await adjustInventory(db, { productId: p.id, delta: -3, reason: "" })).toMatchObject({ ok: false });
+    expect(await adjustInventory(db, { productId: p.id, delta: -3, reason: "" })).toMatchObject({
+      ok: false,
+    });
     expect((await getProductById(db, p.id))?.stock.onHand).toBe(2);
     expect(await listAdjustments(db, p.id)).toEqual([]);
   });
 
   it("sets an absolute on-hand count", async () => {
     const p = await makeProduct(db, { initialStock: 2 });
-    expect(await setOnHand(db, { productId: p.id, onHand: 40, reason: "stock take" })).toMatchObject({
+    expect(
+      await setOnHand(db, { productId: p.id, onHand: 40, reason: "stock take" }),
+    ).toMatchObject({
       ok: true,
       value: { onHand: 40 },
     });
     const [entry] = await listAdjustments(db, p.id);
     expect(entry?.delta).toBe(38);
-    expect(await setOnHand(db, { productId: "00000000-0000-0000-0000-000000000000", onHand: 1, reason: "" }))
-      .toEqual({ ok: false, error: "Product has no inventory record" });
+    expect(
+      await setOnHand(db, {
+        productId: "00000000-0000-0000-0000-000000000000",
+        onHand: 1,
+        reason: "",
+      }),
+    ).toEqual({ ok: false, error: "Product has no inventory record" });
   });
 
   it("lists inventory with least available first and can filter low stock", async () => {
@@ -75,7 +86,9 @@ describe("inventory repository", () => {
     await makeProduct(db, { name: "Few", initialStock: 2 });
     await makeProduct(db, { name: "None", initialStock: 0 });
     expect((await listInventory(db)).map((r) => r.name)).toEqual(["None", "Few", "Plenty"]);
-    expect((await listInventory(db, { lowStockOnly: true })).map((r) => [r.name, r.status])).toEqual([
+    expect(
+      (await listInventory(db, { lowStockOnly: true })).map((r) => [r.name, r.status]),
+    ).toEqual([
       ["None", "out_of_stock"],
       ["Few", "low_stock"],
     ]);

@@ -20,7 +20,10 @@ describe("shipping", () => {
   });
 
   it("charges standard shipping below the free threshold", () => {
-    expect(shippingCost(standard, money(7499), false)).toEqual({ cost: money(599), discount: money(0) });
+    expect(shippingCost(standard, money(7499), false)).toEqual({
+      cost: money(599),
+      discount: money(0),
+    });
   });
 
   it("ships standard free at or above the threshold", () => {

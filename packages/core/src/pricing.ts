@@ -76,7 +76,11 @@ export function quoteOrder(input: QuoteInput): Quote {
     const discount = promo.lineDiscounts[i] ?? zero(currency);
     const total = subtract(subtotal, discount);
     const tax = jurisdiction
-      ? computeTax(total, jurisdiction.rates[line.taxCategory ?? "standard"], jurisdiction.inclusive)
+      ? computeTax(
+          total,
+          jurisdiction.rates[line.taxCategory ?? "standard"],
+          jurisdiction.inclusive,
+        )
       : zero(currency);
     return {
       productId: line.productId,

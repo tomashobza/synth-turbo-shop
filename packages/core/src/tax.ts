@@ -94,7 +94,9 @@ export function resolveJurisdiction(
   return found;
 }
 
-export function supportedCountries(table: readonly TaxJurisdiction[] = DEFAULT_TAX_TABLE): string[] {
+export function supportedCountries(
+  table: readonly TaxJurisdiction[] = DEFAULT_TAX_TABLE,
+): string[] {
   return [...new Set(table.map((j) => j.country))].sort();
 }
 

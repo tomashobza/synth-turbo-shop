@@ -1,7 +1,13 @@
 import { type Result, type StockLevel, adjustStock, err, ok, stockStatus } from "@turbo-shop/core";
 import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import type { Executor } from "../client.js";
-import { inventory, inventoryAdjustments, inventoryReservations, orders, products } from "../schema.js";
+import {
+  inventory,
+  inventoryAdjustments,
+  inventoryReservations,
+  orders,
+  products,
+} from "../schema.js";
 
 export interface InventoryRow {
   productId: string;
@@ -39,10 +45,17 @@ export async function listInventory(
 }
 
 /** Locks rows FOR UPDATE in id order so concurrent checkouts cannot deadlock. */
-export async function lockStockLevels(db: Executor, productIds: readonly string[]): Promise<StockLevel[]> {
+export async function lockStockLevels(
+  db: Executor,
+  productIds: readonly string[],
+): Promise<StockLevel[]> {
   if (productIds.length === 0) return [];
   return db
-    .select({ productId: inventory.productId, onHand: inventory.onHand, reserved: inventory.reserved })
+    .select({
+      productId: inventory.productId,
+      onHand: inventory.onHand,
+      reserved: inventory.reserved,
+    })
     .from(inventory)
     .where(inArray(inventory.productId, [...productIds]))
     .orderBy(asc(inventory.productId))
@@ -111,7 +124,9 @@ export async function releaseExpiredReservations(db: Executor, now: Date): Promi
     const expired = await tx
       .select()
       .from(inventoryReservations)
-      .where(and(eq(inventoryReservations.status, "active"), lte(inventoryReservations.expiresAt, now)))
+      .where(
+        and(eq(inventoryReservations.status, "active"), lte(inventoryReservations.expiresAt, now)),
+      )
       .for("update", { skipLocked: true });
     if (expired.length === 0) return 0;
     const totals = new Map<string, number>();
@@ -119,7 +134,10 @@ export async function releaseExpiredReservations(db: Executor, now: Date): Promi
     const levels = await lockStockLevels(tx, [...totals.keys()]);
     await writeStockLevels(
       tx,
-      levels.map((l) => ({ ...l, reserved: Math.max(0, l.reserved - (totals.get(l.productId) ?? 0)) })),
+      levels.map((l) => ({
+        ...l,
+        reserved: Math.max(0, l.reserved - (totals.get(l.productId) ?? 0)),
+      })),
     );
     await tx
       .update(inventoryReservations)

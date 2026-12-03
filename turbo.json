@@ -3,84 +3,43 @@
   "ui": "stream",
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!**/*.test.ts",
-        "!**/*.test.tsx",
-        "!tests/**"
-      ],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**"
-      ],
-      "env": [
-        "NEXT_PUBLIC_*"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.test.tsx", "!tests/**"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": ["NEXT_PUBLIC_*"]
     },
     "lint": {
-      "dependsOn": [
-        "^build"
-      ]
+      "dependsOn": ["^build"]
     },
     "typecheck": {
-      "dependsOn": [
-        "^build"
-      ]
+      "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "test:integration": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "outputs": [],
-      "env": [
-        "TEST_DATABASE_URL"
-      ]
+      "env": ["TEST_DATABASE_URL"]
     },
     "e2e": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "playwright-report/**",
-        "test-results/**"
-      ],
-      "env": [
-        "E2E_DATABASE_URL",
-        "CI"
-      ],
-      "passThroughEnv": [
-        "PLAYWRIGHT_BROWSERS_PATH"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["playwright-report/**", "test-results/**"],
+      "env": ["E2E_DATABASE_URL", "CI"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
     },
     "dev": {
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": [
-        "DATABASE_URL"
-      ]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "start": {
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": [
-        "DATABASE_URL"
-      ]
+      "passThroughEnv": ["DATABASE_URL"]
     }
   }
 }

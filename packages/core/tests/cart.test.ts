@@ -27,7 +27,9 @@ describe("cart", () => {
   });
 
   it("validates quantities, prices, currencies and duplicates", () => {
-    expect(() => assertValidCart([line({ productId: "a", quantity: 0 })])).toThrow(InvalidCartError);
+    expect(() => assertValidCart([line({ productId: "a", quantity: 0 })])).toThrow(
+      InvalidCartError,
+    );
     expect(() => assertValidCart([line({ productId: "a", quantity: 1.5 })])).toThrow(
       InvalidCartError,
     );

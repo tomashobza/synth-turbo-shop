@@ -1,4 +1,11 @@
-import { type CartLine, type Currency, type Money, type TaxCategory, money, stockStatus } from "@turbo-shop/core";
+import {
+  type CartLine,
+  type Currency,
+  type Money,
+  type TaxCategory,
+  money,
+  stockStatus,
+} from "@turbo-shop/core";
 import { type SQL, and, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import type { Executor } from "../client.js";
 import { type CategoryRow, type ProductRow, categories, inventory, products } from "../schema.js";
@@ -17,7 +24,12 @@ export interface Product {
   taxCategory: TaxCategory;
   active: boolean;
   featured: boolean;
-  stock: { onHand: number; reserved: number; available: number; status: ReturnType<typeof stockStatus> };
+  stock: {
+    onHand: number;
+    reserved: number;
+    available: number;
+    status: ReturnType<typeof stockStatus>;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -79,7 +91,12 @@ function toProduct(row: ProductSelection): Product {
     taxCategory: row.product.taxCategory,
     active: row.product.active,
     featured: row.product.featured,
-    stock: { onHand, reserved, available: Math.max(0, onHand - reserved), status: stockStatus(level) },
+    stock: {
+      onHand,
+      reserved,
+      available: Math.max(0, onHand - reserved),
+      status: stockStatus(level),
+    },
     createdAt: row.product.createdAt,
     updatedAt: row.product.updatedAt,
   };
@@ -134,17 +151,23 @@ export async function createCategory(
   return row!;
 }
 
-export async function searchProducts(db: Executor, query: ProductQuery = {}): Promise<Page<Product>> {
+export async function searchProducts(
+  db: Executor,
+  query: ProductQuery = {},
+): Promise<Page<Product>> {
   const pageSize = Math.min(Math.max(query.pageSize ?? 12, 1), 100);
   const page = Math.max(query.page ?? 1, 1);
   const filters: SQL[] = [];
   if (!query.includeInactive) filters.push(eq(products.active, true));
   if (query.categorySlug) filters.push(eq(categories.slug, query.categorySlug));
-  if (query.inStockOnly) filters.push(sql`coalesce(${inventory.onHand} - ${inventory.reserved}, 0) > 0`);
+  if (query.inStockOnly)
+    filters.push(sql`coalesce(${inventory.onHand} - ${inventory.reserved}, 0) > 0`);
   const tsQuery = query.q ? toPrefixTsQuery(query.q) : null;
   if (query.q?.trim()) {
     const like = `%${query.q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    const textMatch = tsQuery ? sql`${searchVector} @@ to_tsquery('english', ${tsQuery})` : undefined;
+    const textMatch = tsQuery
+      ? sql`${searchVector} @@ to_tsquery('english', ${tsQuery})`
+      : undefined;
     const clause = or(textMatch, ilike(products.sku, like), ilike(products.name, like));
     if (clause) filters.push(clause);
   }
@@ -161,7 +184,10 @@ export async function searchProducts(db: Executor, query: ProductQuery = {}): Pr
         return [asc(products.name)];
       case "relevance":
         return tsQuery
-          ? [desc(sql`ts_rank(${searchVector}, to_tsquery('english', ${tsQuery}))`), asc(products.name)]
+          ? [
+              desc(sql`ts_rank(${searchVector}, to_tsquery('english', ${tsQuery}))`),
+              asc(products.name),
+            ]
           : [desc(products.featured), asc(products.name)];
       case "newest":
         return [desc(products.createdAt), asc(products.name)];
@@ -182,7 +208,13 @@ export async function searchProducts(db: Executor, query: ProductQuery = {}): Pr
       .where(where),
   ]);
   const total = totalRow?.value ?? 0;
-  return { items: rows.map(toProduct), total, page, pageSize, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
+  return {
+    items: rows.map(toProduct),
+    total,
+    page,
+    pageSize,
+    pageCount: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function getFeaturedProducts(db: Executor, limit = 8): Promise<Product[]> {
@@ -200,7 +232,9 @@ export async function getProductBySlug(
 ): Promise<Product | null> {
   const filters = [eq(products.slug, slug)];
   if (!options.includeInactive) filters.push(eq(products.active, true));
-  const [row] = await baseProductQuery(db).where(and(...filters)).limit(1);
+  const [row] = await baseProductQuery(db)
+    .where(and(...filters))
+    .limit(1);
   return row ? toProduct(row) : null;
 }
 
@@ -215,7 +249,11 @@ export async function getProductsByIds(db: Executor, ids: readonly string[]): Pr
   return rows.map(toProduct);
 }
 
-export async function getRelatedProducts(db: Executor, product: Product, limit = 4): Promise<Product[]> {
+export async function getRelatedProducts(
+  db: Executor,
+  product: Product,
+  limit = 4,
+): Promise<Product[]> {
   if (!product.categoryId) return [];
   const rows = await baseProductQuery(db)
     .where(
@@ -289,7 +327,10 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(db: Executor, id: string): Promise<boolean> {
-  const deleted = await db.delete(products).where(eq(products.id, id)).returning({ id: products.id });
+  const deleted = await db
+    .delete(products)
+    .where(eq(products.id, id))
+    .returning({ id: products.id });
   return deleted.length > 0;
 }
 

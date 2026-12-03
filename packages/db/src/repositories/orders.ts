@@ -52,14 +52,22 @@ export interface Order {
     postalCode: string;
     country: string;
   };
-  payment: { chargeId: string | null; brand: string | null; last4: string | null; error: string | null };
+  payment: {
+    chargeId: string | null;
+    brand: string | null;
+    last4: string | null;
+    error: string | null;
+  };
   items: OrderItem[];
   promotions: { name: string; code: string | null; amount: Money; freeShipping: boolean }[];
   createdAt: Date;
   updatedAt: Date;
 }
 
-export type OrderSummary = Pick<Order, "id" | "number" | "email" | "status" | "total" | "createdAt"> & {
+export type OrderSummary = Pick<
+  Order,
+  "id" | "number" | "email" | "status" | "total" | "createdAt"
+> & {
   itemCount: number;
 };
 
@@ -245,7 +253,8 @@ export async function transitionOrder(
         .from(orderItems)
         .where(eq(orderItems.orderId, orderId));
       const qty = new Map<string, number>();
-      for (const i of items) if (i.productId) qty.set(i.productId, (qty.get(i.productId) ?? 0) + i.quantity);
+      for (const i of items)
+        if (i.productId) qty.set(i.productId, (qty.get(i.productId) ?? 0) + i.quantity);
       const levels = await lockStockLevels(tx, [...qty.keys()]);
       await writeStockLevels(
         tx,
@@ -259,7 +268,6 @@ export async function transitionOrder(
   return ok((await getOrderById(db, orderId))!);
 }
 
-
 const REVENUE_STATUSES: OrderStatus[] = ["paid", "fulfilled", "delivered"];
 
 export async function orderStats(db: Executor, since: Date) {
@@ -272,7 +280,9 @@ export async function orderStats(db: Executor, since: Date) {
     .from(orders)
     .where(and(inArray(orders.status, REVENUE_STATUSES), sql`${orders.createdAt} >= ${since}`));
   return {
-    byStatus: Object.fromEntries(byStatus.map((r) => [r.status, r.value])) as Partial<Record<OrderStatus, number>>,
+    byStatus: Object.fromEntries(byStatus.map((r) => [r.status, r.value])) as Partial<
+      Record<OrderStatus, number>
+    >,
     revenueSince: money(Number(revenue?.total ?? 0)),
     paidOrdersSince: revenue?.count ?? 0,
   };

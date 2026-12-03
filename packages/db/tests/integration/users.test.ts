@@ -18,7 +18,11 @@ const db = useTestDb();
 
 describe("users and sessions", () => {
   it("registers with a normalized email and never returns the hash", async () => {
-    const user = await createUser(db, { email: " Ada@Example.com ", password: "analytical-engine", name: " Ada " });
+    const user = await createUser(db, {
+      email: " Ada@Example.com ",
+      password: "analytical-engine",
+      name: " Ada ",
+    });
     expect(user).toMatchObject({ email: "ada@example.com", name: "Ada", role: "customer" });
     expect(user).not.toHaveProperty("passwordHash");
     expect(await findUserByEmail(db, "ADA@example.com")).toMatchObject({ id: user.id });
@@ -33,13 +37,19 @@ describe("users and sessions", () => {
 
   it("authenticates only with the right password", async () => {
     await createUser(db, { email: "b@example.com", password: "right-password", name: "B" });
-    expect(await authenticate(db, "B@example.com", "right-password")).toMatchObject({ email: "b@example.com" });
+    expect(await authenticate(db, "B@example.com", "right-password")).toMatchObject({
+      email: "b@example.com",
+    });
     expect(await authenticate(db, "b@example.com", "wrong-password")).toBeNull();
     expect(await authenticate(db, "nobody@example.com", "right-password")).toBeNull();
   });
 
   it("stores only hashed session tokens and resolves them to users", async () => {
-    const user = await createUser(db, { email: "c@example.com", password: "password-c", name: "C" });
+    const user = await createUser(db, {
+      email: "c@example.com",
+      password: "password-c",
+      name: "C",
+    });
     const { token } = await createSession(db, user.id);
     const [stored] = await db.select().from(sessions);
     expect(stored?.id).not.toBe(token);
@@ -50,7 +60,11 @@ describe("users and sessions", () => {
   });
 
   it("expires sessions", async () => {
-    const user = await createUser(db, { email: "d@example.com", password: "password-d", name: "D" });
+    const user = await createUser(db, {
+      email: "d@example.com",
+      password: "password-d",
+      name: "D",
+    });
     const past = new Date("2020-01-01T00:00:00Z");
     const { token, expiresAt } = await createSession(db, user.id, past);
     expect(await getSessionUser(db, token, past)).not.toBeNull();
@@ -59,7 +73,11 @@ describe("users and sessions", () => {
   });
 
   it("changes password and signs out other sessions", async () => {
-    const user = await createUser(db, { email: "e@example.com", password: "old-password", name: "E" });
+    const user = await createUser(db, {
+      email: "e@example.com",
+      password: "old-password",
+      name: "E",
+    });
     const { token } = await createSession(db, user.id);
     expect(await changePassword(db, user.id, "not-it", "new-password")).toBe(false);
     expect(await changePassword(db, user.id, "old-password", "new-password")).toBe(true);

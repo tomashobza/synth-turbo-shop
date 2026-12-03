@@ -62,14 +62,17 @@ async function guardUnique<T>(code: string | null, run: () => Promise<T>): Promi
     return await run();
   } catch (error) {
     const cause = (error as { cause?: { code?: string } }).cause ?? error;
-    if ((cause as { code?: string }).code === "23505" && code) throw new DuplicatePromotionCodeError(code);
+    if ((cause as { code?: string }).code === "23505" && code)
+      throw new DuplicatePromotionCodeError(code);
     throw error;
   }
 }
 
 export async function createPromotion(db: Executor, input: PromotionInput) {
   const values = toValues(input);
-  const [row] = await guardUnique(values.code, () => db.insert(promotions).values(values).returning());
+  const [row] = await guardUnique(values.code, () =>
+    db.insert(promotions).values(values).returning(),
+  );
   return toPromotion(row!);
 }
 
@@ -86,7 +89,10 @@ export async function setPromotionActive(db: Executor, id: string, active: boole
 }
 
 export async function deletePromotion(db: Executor, id: string): Promise<boolean> {
-  const rows = await db.delete(promotions).where(eq(promotions.id, id)).returning({ id: promotions.id });
+  const rows = await db
+    .delete(promotions)
+    .where(eq(promotions.id, id))
+    .returning({ id: promotions.id });
   return rows.length > 0;
 }
 

@@ -169,12 +169,18 @@ async function reserveOrder(
   });
 }
 
-async function settleReservations(db: Database, orderId: string, outcome: "committed" | "released") {
+async function settleReservations(
+  db: Database,
+  orderId: string,
+  outcome: "committed" | "released",
+) {
   await db.transaction(async (tx) => {
     const reservations = await tx
       .select()
       .from(inventoryReservations)
-      .where(and(eq(inventoryReservations.orderId, orderId), eq(inventoryReservations.status, "active")))
+      .where(
+        and(eq(inventoryReservations.orderId, orderId), eq(inventoryReservations.status, "active")),
+      )
       .for("update");
     const levels = await lockStockLevels(
       tx,
@@ -186,14 +192,18 @@ async function settleReservations(db: Database, orderId: string, outcome: "commi
       if (!level) continue;
       byProduct.set(
         r.productId,
-        outcome === "committed" ? commitReservation(level, r.quantity) : releaseReservation(level, r.quantity),
+        outcome === "committed"
+          ? commitReservation(level, r.quantity)
+          : releaseReservation(level, r.quantity),
       );
     }
     await writeStockLevels(tx, [...byProduct.values()]);
     await tx
       .update(inventoryReservations)
       .set({ status: outcome })
-      .where(and(eq(inventoryReservations.orderId, orderId), eq(inventoryReservations.status, "active")));
+      .where(
+        and(eq(inventoryReservations.orderId, orderId), eq(inventoryReservations.status, "active")),
+      );
   });
 }
 
@@ -229,7 +239,12 @@ export async function placeOrder(
       .update(orders)
       .set({ status: "payment_failed", paymentError: charge.error.message })
       .where(eq(orders.id, orderId));
-    return err({ type: "payment_failed", code: charge.error.code, message: charge.error.message, orderId });
+    return err({
+      type: "payment_failed",
+      code: charge.error.code,
+      message: charge.error.message,
+      orderId,
+    });
   }
 
   await settleReservations(db, orderId, "committed");

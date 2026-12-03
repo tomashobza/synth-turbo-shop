@@ -1,14 +1,5 @@
 import { type CartLine, cartSubtotal, lineSubtotal } from "./cart.js";
-import {
-  type Money,
-  allocate,
-  money,
-  min,
-  percentage,
-  subtract,
-  sum,
-  zero,
-} from "./money.js";
+import { type Money, allocate, money, min, percentage, subtract, sum, zero } from "./money.js";
 
 export type PromotionTarget =
   | { readonly kind: "all" }
@@ -103,7 +94,11 @@ export function normalizeCode(code: string): string {
 export function validatePromotionRule(rule: PromotionRule): void {
   switch (rule.type) {
     case "percentage":
-      if (!Number.isInteger(rule.basisPoints) || rule.basisPoints <= 0 || rule.basisPoints > 10_000) {
+      if (
+        !Number.isInteger(rule.basisPoints) ||
+        rule.basisPoints <= 0 ||
+        rule.basisPoints > 10_000
+      ) {
         throw new InvalidPromotionError("Percentage must be between 0.01% and 100%");
       }
       break;
@@ -148,11 +143,7 @@ export function lineMatchesTarget(line: CartLine, target: PromotionTarget): bool
   }
 }
 
-function eligibility(
-  promo: Promotion,
-  subtotal: Money,
-  now: Date,
-): RejectionReason | null {
+function eligibility(promo: Promotion, subtotal: Money, now: Date): RejectionReason | null {
   if (!promo.active) return "inactive";
   if (promo.startsAt && now < promo.startsAt) return "not_started";
   if (promo.endsAt && now >= promo.endsAt) return "expired";
@@ -178,7 +169,9 @@ export function computeRuleDiscounts(
       return none;
     case "percentage":
       return lines.map((line, i) =>
-        lineMatchesTarget(line, rule.target) ? percentage(remaining[i]!, rule.basisPoints) : none[i]!,
+        lineMatchesTarget(line, rule.target)
+          ? percentage(remaining[i]!, rule.basisPoints)
+          : none[i]!,
       );
     case "fixed": {
       const matched = lines.map((line) => lineMatchesTarget(line, rule.target));
@@ -197,7 +190,8 @@ export function computeRuleDiscounts(
       const units: { line: number; price: number }[] = [];
       lines.forEach((line, i) => {
         if (!lineMatchesTarget(line, rule.target)) return;
-        for (let q = 0; q < line.quantity; q++) units.push({ line: i, price: line.unitPrice.amount });
+        for (let q = 0; q < line.quantity; q++)
+          units.push({ line: i, price: line.unitPrice.amount });
       });
       // Customers get the cheapest units in each group, the usual retail convention.
       units.sort((a, b) => b.price - a.price || a.line - b.line);
@@ -313,7 +307,8 @@ export function applyPromotions(
     if (appliedIds.has(promo.id)) continue;
     const reason: RejectionReason =
       evaluate(lines, [promo]).applied.length === 0 ? "not_applicable" : "not_combinable";
-    if (promo.code) rejected.push({ promotionId: promo.id, code: normalizeCode(promo.code), reason });
+    if (promo.code)
+      rejected.push({ promotionId: promo.id, code: normalizeCode(promo.code), reason });
   }
 
   return {

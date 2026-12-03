@@ -19,8 +19,18 @@ const NOW = new Date("2026-06-01T00:00:00Z");
 
 describe("promotions repository", () => {
   it("stores the rule as json and normalizes codes", async () => {
-    const p = await createPromotion(db, { name: "Ten", code: " ten ", rule: pct, minSubtotalAmount: 5000 });
-    expect(p).toMatchObject({ code: "TEN", rule: pct, minSubtotal: { amount: 5000 }, redemptionCount: 0 });
+    const p = await createPromotion(db, {
+      name: "Ten",
+      code: " ten ",
+      rule: pct,
+      minSubtotalAmount: 5000,
+    });
+    expect(p).toMatchObject({
+      code: "TEN",
+      rule: pct,
+      minSubtotal: { amount: 5000 },
+      redemptionCount: 0,
+    });
     expect(await getPromotion(db, p.id)).toMatchObject({ id: p.id, stacking: "stackable" });
   });
 
@@ -29,15 +39,20 @@ describe("promotions repository", () => {
       createPromotion(db, { name: "Bad", rule: { ...pct, basisPoints: 0 } }),
     ).rejects.toBeInstanceOf(InvalidPromotionError);
     await expect(
-      createPromotion(db, { name: "Backwards", rule: pct, startsAt: NOW, endsAt: new Date("2026-01-01") }),
+      createPromotion(db, {
+        name: "Backwards",
+        rule: pct,
+        startsAt: NOW,
+        endsAt: new Date("2026-01-01"),
+      }),
     ).rejects.toThrow(/end after/);
   });
 
   it("rejects duplicate codes", async () => {
     await createPromotion(db, { name: "A", code: "SAME", rule: pct });
-    await expect(createPromotion(db, { name: "B", code: "same", rule: pct })).rejects.toBeInstanceOf(
-      DuplicatePromotionCodeError,
-    );
+    await expect(
+      createPromotion(db, { name: "B", code: "same", rule: pct }),
+    ).rejects.toBeInstanceOf(DuplicatePromotionCodeError);
   });
 
   it("loads automatic promotions plus entered codes for a cart", async () => {
@@ -47,7 +62,10 @@ describe("promotions repository", () => {
     await createPromotion(db, { name: "Coded", code: "CODE", rule: pct });
     await createPromotion(db, { name: "Other", code: "OTHER", rule: pct });
     expect((await getPromotionsForCart(db, [], NOW)).map((p) => p.name)).toEqual(["Auto"]);
-    expect((await getPromotionsForCart(db, ["code"], NOW)).map((p) => p.name).sort()).toEqual(["Auto", "Coded"]);
+    expect((await getPromotionsForCart(db, ["code"], NOW)).map((p) => p.name).sort()).toEqual([
+      "Auto",
+      "Coded",
+    ]);
   });
 
   it("updates, toggles, counts redemptions, lists and deletes", async () => {

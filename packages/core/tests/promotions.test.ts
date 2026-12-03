@@ -10,8 +10,18 @@ import {
 } from "../src/promotions.js";
 import { NOW, line, promo } from "./fixtures.js";
 
-const shirt = line({ productId: "shirt", categoryIds: ["apparel"], unitPrice: money(2000), quantity: 2 });
-const mug = line({ productId: "mug", categoryIds: ["kitchen"], unitPrice: money(1000), quantity: 1 });
+const shirt = line({
+  productId: "shirt",
+  categoryIds: ["apparel"],
+  unitPrice: money(2000),
+  quantity: 2,
+});
+const mug = line({
+  productId: "mug",
+  categoryIds: ["kitchen"],
+  unitPrice: money(1000),
+  quantity: 1,
+});
 
 const amounts = (xs: readonly { amount: number }[]) => xs.map((x) => x.amount);
 
@@ -20,7 +30,9 @@ describe("targets", () => {
     expect(lineMatchesTarget(shirt, { kind: "all" })).toBe(true);
     expect(lineMatchesTarget(shirt, { kind: "products", productIds: ["shirt"] })).toBe(true);
     expect(lineMatchesTarget(mug, { kind: "products", productIds: ["shirt"] })).toBe(false);
-    expect(lineMatchesTarget(mug, { kind: "categories", categoryIds: ["kitchen", "x"] })).toBe(true);
+    expect(lineMatchesTarget(mug, { kind: "categories", categoryIds: ["kitchen", "x"] })).toBe(
+      true,
+    );
     expect(lineMatchesTarget(shirt, { kind: "categories", categoryIds: ["kitchen"] })).toBe(false);
   });
 });
@@ -72,7 +84,11 @@ describe("rule discounts", () => {
 
   it("applies a percentage to matching lines", () => {
     const d = computeRuleDiscounts(
-      { type: "percentage", basisPoints: 2500, target: { kind: "categories", categoryIds: ["apparel"] } },
+      {
+        type: "percentage",
+        basisPoints: 2500,
+        target: { kind: "categories", categoryIds: ["apparel"] },
+      },
       lines,
       remaining,
     );
@@ -82,7 +98,11 @@ describe("rule discounts", () => {
   it("allocates a fixed discount proportionally and caps it at the matched total", () => {
     expect(
       amounts(
-        computeRuleDiscounts({ type: "fixed", amount: money(500), target: { kind: "all" } }, lines, remaining),
+        computeRuleDiscounts(
+          { type: "fixed", amount: money(500), target: { kind: "all" } },
+          lines,
+          remaining,
+        ),
       ),
     ).toEqual([400, 100]);
     expect(
@@ -148,7 +168,9 @@ describe("rule discounts", () => {
       discountBasisPoints: 10_000,
       target: { kind: "all" as const },
     };
-    expect(amounts(computeRuleDiscounts(rule, [a, b], [money(3000), money(300)]))).toEqual([1000, 100]);
+    expect(amounts(computeRuleDiscounts(rule, [a, b], [money(3000), money(300)]))).toEqual([
+      1000, 100,
+    ]);
   });
 
   it("never discounts more than what remains on a line", () => {
@@ -195,7 +217,13 @@ describe("applyPromotions", () => {
     expect(applyPromotions([shirt, mug], [fiveDollars], { now: NOW }).applied).toEqual([]);
     const r = applyPromotions([shirt, mug], [fiveDollars], { now: NOW, codes: [" Five "] });
     expect(r.applied).toEqual([
-      { promotionId: "five-off", name: "Promo five-off", code: "FIVE", amount: money(500), freeShipping: false },
+      {
+        promotionId: "five-off",
+        name: "Promo five-off",
+        code: "FIVE",
+        amount: money(500),
+        freeShipping: false,
+      },
     ]);
   });
 
@@ -227,7 +255,9 @@ describe("applyPromotions", () => {
     });
     expect(r.applied.map((a) => a.promotionId)).toEqual(["vip"]);
     expect(r.totalDiscount).toEqual(money(1500));
-    expect(r.rejected).toEqual([{ promotionId: "five-off", code: "FIVE", reason: "not_combinable" }]);
+    expect(r.rejected).toEqual([
+      { promotionId: "five-off", code: "FIVE", reason: "not_combinable" },
+    ]);
   });
 
   it("keeps the stackable combination when it beats the exclusive", () => {
@@ -257,7 +287,9 @@ describe("applyPromotions", () => {
   });
 
   it("reports why coded promotions were not applied", () => {
-    const base = { rule: { type: "percentage" as const, basisPoints: 1000, target: { kind: "all" as const } } };
+    const base = {
+      rule: { type: "percentage" as const, basisPoints: 1000, target: { kind: "all" as const } },
+    };
     const promos = [
       promo({ id: "off", code: "OFF", active: false, ...base }),
       promo({ id: "soon", code: "SOON", startsAt: new Date("2026-04-01T00:00:00Z"), ...base }),
@@ -267,7 +299,11 @@ describe("applyPromotions", () => {
       promo({
         id: "mugs",
         code: "MUGS",
-        rule: { type: "percentage", basisPoints: 1000, target: { kind: "categories", categoryIds: ["none"] } },
+        rule: {
+          type: "percentage",
+          basisPoints: 1000,
+          target: { kind: "categories", categoryIds: ["none"] },
+        },
       }),
     ];
     const r = applyPromotions([shirt, mug], promos, {
@@ -294,7 +330,11 @@ describe("applyPromotions", () => {
   });
 
   it("caps combined discounts at the line subtotal", () => {
-    const all = promo({ id: "all", priority: 1, rule: { type: "percentage", basisPoints: 10_000, target: { kind: "all" } } });
+    const all = promo({
+      id: "all",
+      priority: 1,
+      rule: { type: "percentage", basisPoints: 10_000, target: { kind: "all" } },
+    });
     const r = applyPromotions([mug], [all, fiveDollars], { now: NOW, codes: ["five"] });
     expect(r.totalDiscount).toEqual(money(1000));
     expect(r.applied.map((a) => a.promotionId)).toEqual(["all"]);

@@ -10,7 +10,6 @@ import {
   primaryKey,
   text,
   timestamp,
-
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -118,7 +117,10 @@ export const carts = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
-    promoCodes: text("promo_codes").array().notNull().default(sql`'{}'::text[]`),
+    promoCodes: text("promo_codes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     ...timestamps,
   },
   (t) => [index("carts_user_idx").on(t.userId)],
@@ -255,7 +257,6 @@ export const inventoryReservations = pgTable(
   ],
 );
 
-
 export type CategoryRow = typeof categories.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
@@ -263,4 +264,3 @@ export type UserRow = typeof users.$inferSelect;
 export type PromotionRow = typeof promotions.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
 export type OrderItemRow = typeof orderItems.$inferSelect;
-

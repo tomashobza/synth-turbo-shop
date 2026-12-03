@@ -5,7 +5,9 @@ describe("ids", () => {
   it("builds order numbers from the date and an rng", () => {
     let i = 0;
     const seq = [0, 0.99, 0.5, 0.25, 0.1, 0.75];
-    expect(orderNumber(new Date("2026-07-04T23:59:00Z"), () => seq[i++]!)).toBe("TS-20260704-A9SJD2");
+    expect(orderNumber(new Date("2026-07-04T23:59:00Z"), () => seq[i++]!)).toBe(
+      "TS-20260704-A9SJD2",
+    );
     expect(orderNumber(new Date())).toMatch(/^TS-\d{8}-[A-Z2-9]{6}$/);
   });
 

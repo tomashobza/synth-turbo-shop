@@ -78,7 +78,11 @@ describe("FakePaymentProvider", () => {
     ["4242424242424241", "invalid_card"],
   ])("fails card %s with %s", async (number, code) => {
     const provider = new FakePaymentProvider(() => NOW);
-    const r = await provider.charge({ amount: money(100), card: card({ number }), idempotencyKey: "k" });
+    const r = await provider.charge({
+      amount: money(100),
+      card: card({ number }),
+      idempotencyKey: "k",
+    });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe(code);
     expect(provider.chargeCount).toBe(0);
@@ -102,7 +106,11 @@ describe("FakePaymentProvider", () => {
 
   it("refunds partially and fully, never beyond the charge", async () => {
     const provider = new FakePaymentProvider(() => NOW);
-    const charged = await provider.charge({ amount: money(1000), card: card(), idempotencyKey: "r" });
+    const charged = await provider.charge({
+      amount: money(1000),
+      card: card(),
+      idempotencyKey: "r",
+    });
     if (!charged.ok) throw new Error("expected charge");
     const id = charged.value.id;
     const partial = await provider.refund(id, money(400));

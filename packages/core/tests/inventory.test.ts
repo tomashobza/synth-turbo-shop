@@ -12,7 +12,11 @@ import {
   stockStatus,
 } from "../src/inventory.js";
 
-const level = (productId: string, onHand: number, reserved = 0) => ({ productId, onHand, reserved });
+const level = (productId: string, onHand: number, reserved = 0) => ({
+  productId,
+  onHand,
+  reserved,
+});
 
 describe("inventory", () => {
   it("computes availability and never goes negative", () => {
@@ -83,7 +87,10 @@ describe("inventory", () => {
     expect(adjustStock(level("a", 5, 2), 10)).toEqual({ ok: true, value: level("a", 15, 2) });
     expect(adjustStock(level("a", 5, 2), -3)).toEqual({ ok: true, value: level("a", 2, 2) });
     expect(adjustStock(level("a", 5, 2), -4)).toMatchObject({ ok: false });
-    expect(adjustStock(level("a", 5, 0), -6)).toEqual({ ok: false, error: "Stock cannot go negative" });
+    expect(adjustStock(level("a", 5, 0), -6)).toEqual({
+      ok: false,
+      error: "Stock cannot go negative",
+    });
     expect(adjustStock(level("a", 5, 0), 0.5)).toMatchObject({ ok: false });
   });
 

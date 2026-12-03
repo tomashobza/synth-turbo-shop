@@ -5,7 +5,12 @@ import { quoteOrder } from "../src/pricing.js";
 import { UnsupportedDestinationError } from "../src/tax.js";
 import { NOW, line, promo } from "./fixtures.js";
 
-const book = line({ productId: "book", unitPrice: money(2500), quantity: 1, taxCategory: "reduced" });
+const book = line({
+  productId: "book",
+  unitPrice: money(2500),
+  quantity: 1,
+  taxCategory: "reduced",
+});
 const lamp = line({ productId: "lamp", unitPrice: money(4000), quantity: 1 });
 
 describe("quoteOrder", () => {
@@ -70,7 +75,10 @@ describe("quoteOrder", () => {
 
   it("uses the threshold after discounts, not before", () => {
     const big = line({ productId: "tv", unitPrice: money(8000) });
-    const off = promo({ id: "o", rule: { type: "fixed", amount: money(1000), target: { kind: "all" } } });
+    const off = promo({
+      id: "o",
+      rule: { type: "fixed", amount: money(1000), target: { kind: "all" } },
+    });
     const q = quoteOrder({ lines: [big], promotions: [off], now: NOW });
     expect(q.shippingDiscount).toEqual(money(0));
     expect(q.total).toEqual(money(7000 + 599));
@@ -83,11 +91,15 @@ describe("quoteOrder", () => {
 
   it("surfaces rejected codes", () => {
     const q = quoteOrder({ lines: [lamp], codes: ["NOPE"], now: NOW });
-    expect(q.rejectedPromotions).toEqual([{ promotionId: null, code: "NOPE", reason: "unknown_code" }]);
+    expect(q.rejectedPromotions).toEqual([
+      { promotionId: null, code: "NOPE", reason: "unknown_code" },
+    ]);
   });
 
   it("propagates invalid carts and destinations", () => {
-    expect(() => quoteOrder({ lines: [line({ productId: "x", quantity: 0 })] })).toThrow(InvalidCartError);
+    expect(() => quoteOrder({ lines: [line({ productId: "x", quantity: 0 })] })).toThrow(
+      InvalidCartError,
+    );
     expect(() => quoteOrder({ lines: [lamp], address: { country: "JP" } })).toThrow(
       UnsupportedDestinationError,
     );
@@ -113,11 +125,18 @@ describe("quoteOrder", () => {
         line({ productId: "a", unitPrice: money(99 * n + 1), quantity: (n % 4) + 1 }),
         line({ productId: "b", unitPrice: money(1234 + n), quantity: (n % 3) + 1 }),
       ];
-      const q = quoteOrder({ lines, promotions: promos, now: NOW, address: { country: "US", region: "TX" } });
+      const q = quoteOrder({
+        lines,
+        promotions: promos,
+        now: NOW,
+        address: { country: "US", region: "TX" },
+      });
       const lineTotals = q.lines.reduce((s, l) => s + l.total.amount, 0);
       expect(lineTotals).toBe(q.subtotal.amount - q.discount.amount);
       expect(q.lines.every((l) => l.total.amount >= 0)).toBe(true);
-      expect(q.total.amount).toBe(lineTotals + q.shipping.amount - q.shippingDiscount.amount + q.tax.amount);
+      expect(q.total.amount).toBe(
+        lineTotals + q.shipping.amount - q.shippingDiscount.amount + q.tax.amount,
+      );
     }
   });
 });

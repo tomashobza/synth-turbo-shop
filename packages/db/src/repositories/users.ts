@@ -61,11 +61,18 @@ export async function createUser(
 }
 
 export async function findUserByEmail(db: Executor, email: string): Promise<User | null> {
-  const [user] = await db.select(publicColumns).from(users).where(eq(users.email, normalizeEmail(email)));
+  const [user] = await db
+    .select(publicColumns)
+    .from(users)
+    .where(eq(users.email, normalizeEmail(email)));
   return user ?? null;
 }
 
-export async function authenticate(db: Executor, email: string, password: string): Promise<User | null> {
+export async function authenticate(
+  db: Executor,
+  email: string,
+  password: string,
+): Promise<User | null> {
   const [row] = await db
     .select({ ...publicColumns, passwordHash: users.passwordHash })
     .from(users)
@@ -86,9 +93,15 @@ export async function changePassword(
   current: string,
   next: string,
 ): Promise<boolean> {
-  const [row] = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId));
+  const [row] = await db
+    .select({ hash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, userId));
   if (!row || !(await verifyPassword(current, row.hash))) return false;
-  await db.update(users).set({ passwordHash: await hashPassword(next) }).where(eq(users.id, userId));
+  await db
+    .update(users)
+    .set({ passwordHash: await hashPassword(next) })
+    .where(eq(users.id, userId));
   // Force other devices to sign in again with the new password.
   await db.delete(sessions).where(eq(sessions.userId, userId));
   return true;
@@ -106,7 +119,11 @@ export async function createSession(
   return { token, expiresAt };
 }
 
-export async function getSessionUser(db: Executor, token: string, now = new Date()): Promise<User | null> {
+export async function getSessionUser(
+  db: Executor,
+  token: string,
+  now = new Date(),
+): Promise<User | null> {
   const [row] = await db
     .select(publicColumns)
     .from(sessions)
@@ -120,6 +137,9 @@ export async function deleteSession(db: Executor, token: string): Promise<void> 
 }
 
 export async function purgeExpiredSessions(db: Executor, now = new Date()): Promise<number> {
-  const deleted = await db.delete(sessions).where(lte(sessions.expiresAt, now)).returning({ id: sessions.id });
+  const deleted = await db
+    .delete(sessions)
+    .where(lte(sessions.expiresAt, now))
+    .returning({ id: sessions.id });
   return deleted.length;
 }

@@ -37,13 +37,19 @@ describe("carts", () => {
     const p = await makeProduct(db, { initialStock: 2 });
     const hidden = await makeProduct(db, { active: false });
     expect(await addItem(db, cartId, p.id, 3)).toEqual({ ok: false, error: "insufficient_stock" });
-    expect(await addItem(db, cartId, hidden.id)).toEqual({ ok: false, error: "product_unavailable" });
+    expect(await addItem(db, cartId, hidden.id)).toEqual({
+      ok: false,
+      error: "product_unavailable",
+    });
     expect(await addItem(db, cartId, "00000000-0000-0000-0000-000000000000")).toEqual({
       ok: false,
       error: "product_not_found",
     });
     expect(await addItem(db, cartId, p.id, 0)).toEqual({ ok: false, error: "invalid_quantity" });
-    expect(await setItemQuantity(db, cartId, p.id, 100)).toEqual({ ok: false, error: "invalid_quantity" });
+    expect(await setItemQuantity(db, cartId, p.id, 100)).toEqual({
+      ok: false,
+      error: "invalid_quantity",
+    });
   });
 
   it("sets quantity, removes at zero and clears", async () => {
@@ -75,7 +81,11 @@ describe("carts", () => {
   });
 
   it("merges a guest cart into the user's cart without exceeding stock", async () => {
-    const user = await createUser(db, { email: "m@example.com", password: "password-m", name: "M" });
+    const user = await createUser(db, {
+      email: "m@example.com",
+      password: "password-m",
+      name: "M",
+    });
     const userCart = await createCart(db, user.id);
     const guestCart = await createCart(db);
     const a = await makeProduct(db, { initialStock: 5 });
@@ -86,14 +96,21 @@ describe("carts", () => {
     await addPromoCode(db, guestCart, "GUEST");
     await mergeCarts(db, guestCart, userCart);
     const merged = await getCart(db, userCart);
-    expect(Object.fromEntries(merged!.items.map((i) => [i.product.id, i.quantity]))).toEqual({ [a.id]: 5, [b.id]: 1 });
+    expect(Object.fromEntries(merged!.items.map((i) => [i.product.id, i.quantity]))).toEqual({
+      [a.id]: 5,
+      [b.id]: 1,
+    });
     expect(merged?.promoCodes).toEqual(["GUEST"]);
     expect(await getCart(db, guestCart)).toBeNull();
     expect(await findCartForUser(db, user.id)).toBe(userCart);
   });
 
   it("assigns a guest cart to a user", async () => {
-    const user = await createUser(db, { email: "n@example.com", password: "password-n", name: "N" });
+    const user = await createUser(db, {
+      email: "n@example.com",
+      password: "password-n",
+      name: "N",
+    });
     const cartId = await createCart(db);
     await assignCartToUser(db, cartId, user.id);
     expect(await findCartForUser(db, user.id)).toBe(cartId);
@@ -119,10 +136,16 @@ describe("carts", () => {
     await addPromoCode(db, cartId, "nope");
     await updateProduct(db, b.id, { active: false });
 
-    const priced = await priceCart(db, (await getCart(db, cartId))!, { address: { country: "US", region: "CA" } });
+    const priced = await priceCart(db, (await getCart(db, cartId))!, {
+      address: { country: "US", region: "CA" },
+    });
     expect(priced.quote.subtotal.amount).toBe(4000);
     expect(priced.quote.discount.amount).toBe(400 + 500);
-    expect(priced.quote.rejectedPromotions).toEqual([{ promotionId: null, code: "NOPE", reason: "unknown_code" }]);
-    expect(priced.stockIssues).toEqual([{ productId: b.id, name: b.name, requested: 1, available: 0 }]);
+    expect(priced.quote.rejectedPromotions).toEqual([
+      { promotionId: null, code: "NOPE", reason: "unknown_code" },
+    ]);
+    expect(priced.stockIssues).toEqual([
+      { productId: b.id, name: b.name, requested: 1, available: 0 },
+    ]);
   });
 });

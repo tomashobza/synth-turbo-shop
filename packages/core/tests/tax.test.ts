@@ -39,7 +39,10 @@ describe("resolveJurisdiction", () => {
 
   it("lists supported countries once each", () => {
     expect(supportedCountries()).toEqual(["DE", "GB", "US"]);
-    expect(supportedCountries(DEFAULT_TAX_TABLE.filter((j) => j.country !== "GB"))).toEqual(["DE", "US"]);
+    expect(supportedCountries(DEFAULT_TAX_TABLE.filter((j) => j.country !== "GB"))).toEqual([
+      "DE",
+      "US",
+    ]);
   });
 
   it("normalizes regions", () => {

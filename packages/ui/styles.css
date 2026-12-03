@@ -1,0 +1,307 @@
+:root {
+  --ts-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ts-bg: #fafaf7;
+  --ts-surface: #ffffff;
+  --ts-text: #1d1d1b;
+  --ts-muted: #6b6b66;
+  --ts-border: #e3e1da;
+  --ts-primary: #2f4f3a;
+  --ts-primary-contrast: #ffffff;
+  --ts-danger: #b3261e;
+  --ts-warning: #8a5a00;
+  --ts-success: #1e6b3a;
+  --ts-info: #1f4e8a;
+  --ts-radius: 8px;
+  --ts-space: 1rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--ts-font);
+  background: var(--ts-bg);
+  color: var(--ts-text);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--ts-primary);
+}
+
+.ts-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--ts-radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+.ts-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ts-btn--sm {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.875rem;
+}
+.ts-btn--md {
+  padding: 0.55rem 1rem;
+}
+.ts-btn--lg {
+  padding: 0.8rem 1.4rem;
+  font-size: 1.05rem;
+}
+.ts-btn--full {
+  width: 100%;
+}
+.ts-btn--primary {
+  background: var(--ts-primary);
+  color: var(--ts-primary-contrast);
+}
+.ts-btn--secondary {
+  background: var(--ts-surface);
+  color: var(--ts-text);
+  border-color: var(--ts-border);
+}
+.ts-btn--danger {
+  background: var(--ts-danger);
+  color: #fff;
+}
+.ts-btn--ghost {
+  background: transparent;
+  color: var(--ts-primary);
+}
+
+.ts-spinner {
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ts-spin 700ms linear infinite;
+}
+@keyframes ts-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ts-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: var(--ts-space);
+}
+.ts-field__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.ts-field__hint {
+  margin: 0;
+  color: var(--ts-muted);
+  font-size: 0.85rem;
+}
+.ts-field__error {
+  margin: 0;
+  color: var(--ts-danger);
+  font-size: 0.85rem;
+}
+.ts-input {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius);
+  background: var(--ts-surface);
+}
+.ts-field--invalid .ts-input {
+  border-color: var(--ts-danger);
+}
+.ts-textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.ts-checkbox {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: var(--ts-space);
+}
+
+.ts-card {
+  background: var(--ts-surface);
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius);
+  padding: var(--ts-space);
+}
+
+.ts-badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #efede6;
+}
+.ts-badge--success {
+  background: #e2f2e7;
+  color: var(--ts-success);
+}
+.ts-badge--warning {
+  background: #fbf0d9;
+  color: var(--ts-warning);
+}
+.ts-badge--danger {
+  background: #f9e1df;
+  color: var(--ts-danger);
+}
+.ts-badge--info {
+  background: #e1eaf7;
+  color: var(--ts-info);
+}
+
+.ts-price__was {
+  color: var(--ts-muted);
+}
+.ts-price--sale .ts-price__now {
+  color: var(--ts-danger);
+}
+
+.ts-alert {
+  border-radius: var(--ts-radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: var(--ts-space);
+  border: 1px solid var(--ts-border);
+  background: var(--ts-surface);
+}
+.ts-alert--danger {
+  border-color: #f0b8b3;
+  background: #fdf1f0;
+}
+.ts-alert--success {
+  border-color: #b7dcc3;
+  background: #f1f9f3;
+}
+.ts-alert--warning {
+  border-color: #ecd39c;
+  background: #fdf8ec;
+}
+.ts-alert__title {
+  display: block;
+}
+
+.ts-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.ts-empty__title {
+  margin: 0 0 0.5rem;
+}
+.ts-empty__description {
+  color: var(--ts-muted);
+}
+
+.ts-summary {
+  margin: 0;
+}
+.ts-summary__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem 0;
+}
+.ts-summary__row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ts-summary__row--total {
+  border-top: 1px solid var(--ts-border);
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  font-weight: 700;
+}
+
+.ts-pagination {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 2rem 0;
+}
+.ts-pagination__pages {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ts-pagination__link {
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--ts-radius);
+  text-decoration: none;
+}
+.ts-pagination__link--current {
+  background: var(--ts-primary);
+  color: #fff;
+}
+.ts-pagination__link--disabled {
+  color: var(--ts-muted);
+}
+
+.ts-qty {
+  display: inline-flex;
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius);
+  overflow: hidden;
+}
+.ts-qty button {
+  border: 0;
+  background: var(--ts-surface);
+  width: 2.2rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.ts-qty input {
+  width: 3rem;
+  border: 0;
+  text-align: center;
+  font: inherit;
+  -moz-appearance: textfield;
+}
+
+.ts-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--ts-surface);
+}
+.ts-table th,
+.ts-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--ts-border);
+}
+.ts-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ts-muted);
+}
+.ts-table__empty {
+  text-align: center;
+  color: var(--ts-muted);
+  padding: 2rem;
+}

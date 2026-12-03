@@ -21,9 +21,14 @@ export async function hashPassword(password: string): Promise<string> {
   }
   const salt = randomBytes(16);
   const key = await scryptAsync(password, salt, PARAMS.N, PARAMS.r, PARAMS.p, PARAMS.keyLength);
-  return ["scrypt", PARAMS.N, PARAMS.r, PARAMS.p, salt.toString("base64"), key.toString("base64")].join(
-    "$",
-  );
+  return [
+    "scrypt",
+    PARAMS.N,
+    PARAMS.r,
+    PARAMS.p,
+    salt.toString("base64"),
+    key.toString("base64"),
+  ].join("$");
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {

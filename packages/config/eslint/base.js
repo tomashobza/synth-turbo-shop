@@ -7,23 +7,18 @@ export const ignores = {
 };
 
 /** Shared flat config for TypeScript packages. */
-export default tseslint.config(
-  ignores,
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  {
-    languageOptions: {
-      globals: { ...globals.node },
-    },
-    rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "error",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
-      ],
-      "@typescript-eslint/consistent-type-imports": "error",
-      "@typescript-eslint/no-explicit-any": "error",
-      eqeqeq: ["error", "always", { null: "ignore" }],
-      "no-console": ["error", { allow: ["warn", "error", "info"] }],
-    },
+export default tseslint.config(ignores, js.configs.recommended, ...tseslint.configs.recommended, {
+  languageOptions: {
+    globals: { ...globals.node },
   },
-);
+  rules: {
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+    ],
+    "@typescript-eslint/consistent-type-imports": "error",
+    "@typescript-eslint/no-explicit-any": "error",
+    eqeqeq: ["error", "always", { null: "ignore" }],
+    "no-console": ["error", { allow: ["warn", "error", "info"] }],
+  },
+});
