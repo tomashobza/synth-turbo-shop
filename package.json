@@ -19,7 +19,8 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @turbo-shop/db run migrate",
-    "db:seed": "pnpm --filter @turbo-shop/db run seed"
+    "db:seed": "pnpm --filter @turbo-shop/db run seed",
+    "e2e:install": "pnpm --filter @turbo-shop/e2e exec playwright install chromium"
   },
   "devDependencies": {
     "prettier": "3.10.2",
